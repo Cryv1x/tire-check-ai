@@ -1,8 +1,13 @@
 """
 TireCheck AI — Streamlit-приложение для экспресс-оценки износа шин.
 
-Модель: YOLOv8-cls (nano), обучена на датасете Tire Texture Image Recognition,
-2 класса: normal / cracked. Точность на валидации 98.54%.
+Модель: YOLOv8-cls (nano), обучена на датасете Tire Texture Image Recognition
++ 95 фото лысых (стёртых) шин в классе брака. 2 класса: normal / cracked.
+
+Класс брака покрывает ОБА дефекта:
+  * трещины и расслоение протектора;
+  * полностью стёртый (лысый) протектор без рисунка — раньше такую шину
+    модель ошибочно относила к normal.
 
 Запуск:
     venv\\Scripts\\python.exe -m streamlit run app.py
@@ -21,7 +26,7 @@ MODEL_PATH = ROOT / "best.pt"
 SAMPLES = ROOT / "samples"
 
 IMGSZ = 448                      # разрешение, на котором обучалась модель
-ACCURACY = "98.54"               # без знака % — он добавляется при выводе
+ACCURACY = "96.89"               # без знака % — он добавляется при выводе
 ARCH = "YOLOv8n-cls"
 
 NORMAL_KEY = "normal"
@@ -29,7 +34,7 @@ CRACKED_KEY = "cracked"
 
 LABELS = {
     NORMAL_KEY: "Нормальный протектор",
-    CRACKED_KEY: "Критический износ / трещины",
+    CRACKED_KEY: "Критический износ (лысая / трещины)",
 }
 # -----------------------------------------------------------------
 
@@ -86,26 +91,33 @@ with st.sidebar:
         | Архитектура | {ARCH} |
         | Разрешение входа | {IMGSZ}×{IMGSZ} |
         | Классов | 2 |
-        | Датасет | 1028 фото |
+        | Датасет | 1123 фото |
         """
     )
     st.caption(
-        "Датасет: Tire Texture Image Recognition (Kaggle, CC0). "
-        "Валидация — стратифицированный сплит 80/20."
+        "Датасет: Tire Texture Image Recognition (Kaggle, CC0) + "
+        "95 фото лысых шин. Валидация — стратифицированный сплит 80/20."
     )
 
     st.markdown("### ⚡ Быстрый тест")
     st.caption("Один клик — и результат на экране")
 
-    col_a, col_b = st.columns(2)
+    col_a, col_b, col_c = st.columns(3)
     with col_a:
         if st.button("🟢 Норма", use_container_width=True):
             st.session_state["mode"] = "🧪 Готовый пример"
             st.session_state["sample"] = NORMAL_KEY
+            st.session_state["sample_file"] = NORMAL_KEY
     with col_b:
         if st.button("🔴 Брак", use_container_width=True):
             st.session_state["mode"] = "🧪 Готовый пример"
             st.session_state["sample"] = CRACKED_KEY
+            st.session_state["sample_file"] = CRACKED_KEY
+    with col_c:
+        if st.button("🟡 Лысая", use_container_width=True):
+            st.session_state["mode"] = "🧪 Готовый пример"
+            st.session_state["sample"] = CRACKED_KEY
+            st.session_state["sample_file"] = "lysaya"
 
     st.divider()
     st.caption("Съёмка: держите камеру параллельно протектору при хорошем освещении.")
@@ -122,6 +134,8 @@ if "mode" not in st.session_state:
     st.session_state["mode"] = "📁 Загрузить фото"
 if "sample" not in st.session_state:
     st.session_state["sample"] = NORMAL_KEY
+if "sample_file" not in st.session_state:
+    st.session_state["sample_file"] = NORMAL_KEY
 
 st.markdown("### 📸 Шаг 1. Добавьте фото шины")
 
@@ -150,7 +164,7 @@ elif mode == "📷 Снять с камеры":
         data = shot.getvalue()
 
 else:
-    sample_path = SAMPLES / f"{st.session_state['sample']}.jpg"
+    sample_path = SAMPLES / f"{st.session_state['sample_file']}.jpg"
     if sample_path.exists():
         data = read_bytes(str(sample_path))
         st.caption(f"Пример: `{sample_path.name}`")
@@ -227,7 +241,7 @@ else:
                 🚨 Требуется замена шины!
             </div>
             <div style="font-size:17px; margin-top:8px;">
-                Обнаружен критический износ / трещины — {p_cracked:.1f}%.
+                Обнаружен критический износ (лысая / трещины) — {p_cracked:.1f}%.
             </div>
             <div style="font-size:15px; margin-top:10px;">
                 ⚠️ Опасно: на мокрой дороге возрастает риск <b>аквапланирования</b>,

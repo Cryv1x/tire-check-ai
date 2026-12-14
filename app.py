@@ -111,22 +111,20 @@ with st.sidebar:
     st.markdown("### ⚡ Быстрый тест")
     st.caption("Один клик — и результат на экране")
 
-    col_a, col_b, col_c = st.columns(3)
-    with col_a:
-        if st.button("🟢 Норма", use_container_width=True):
-            st.session_state["mode"] = "🧪 Готовый пример"
-            st.session_state["sample"] = NORMAL_KEY
-            st.session_state["sample_file"] = NORMAL_KEY
-    with col_b:
-        if st.button("🔴 Брак", use_container_width=True):
-            st.session_state["mode"] = "🧪 Готовый пример"
-            st.session_state["sample"] = CRACKED_KEY
-            st.session_state["sample_file"] = CRACKED_KEY
-    with col_c:
-        if st.button("🟡 Лысая", use_container_width=True):
-            st.session_state["mode"] = "🧪 Готовый пример"
-            st.session_state["sample"] = CRACKED_KEY
-            st.session_state["sample_file"] = "lysaya"
+    # Кнопки идут вертикально, а не в 3 колонки: в узком сайдбаре
+    # третья колонка обрезала подписи до «Н...», «Б...», «Л...».
+    if st.button("🟢 Норма", use_container_width=True):
+        st.session_state["mode"] = "🧪 Готовый пример"
+        st.session_state["sample"] = NORMAL_KEY
+        st.session_state["sample_file"] = NORMAL_KEY
+    if st.button("🔴 Брак (трещины)", use_container_width=True):
+        st.session_state["mode"] = "🧪 Готовый пример"
+        st.session_state["sample"] = CRACKED_KEY
+        st.session_state["sample_file"] = CRACKED_KEY
+    if st.button("🟡 Лысая", use_container_width=True):
+        st.session_state["mode"] = "🧪 Готовый пример"
+        st.session_state["sample"] = CRACKED_KEY
+        st.session_state["sample_file"] = "lysaya"
 
     st.divider()
     st.caption("Съёмка: держите камеру параллельно протектору при хорошем освещении.")

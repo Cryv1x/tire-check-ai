@@ -52,11 +52,20 @@ st.set_page_config(
 
 
 # --------------------------- КЭШ МОДЕЛИ ---------------------------
+# Ключ кэша ОБЯЗАН зависеть от файла весов. Иначе при hot-reload
+# (Streamlit Cloud обновляет app.py, не перезапуская процесс) функция
+# load_model() не меняется текстуально, @st.cache_resource возвращает
+# ПРЕЖНЮЮ модель — и сайт считает уже новым интерфейсом со старыми весами.
 @st.cache_resource(show_spinner="Загрузка модели…")
-def load_model() -> YOLO:
+def _load_model(weights_tag: str) -> YOLO:
     if not MODEL_PATH.exists():
         raise FileNotFoundError(f"Не найден файл весов: {MODEL_PATH}")
     return YOLO(str(MODEL_PATH))
+
+
+def load_model() -> YOLO:
+    st_ = MODEL_PATH.stat()
+    return _load_model(f"{st_.st_size}:{st_.st_mtime_ns}")
 
 
 @st.cache_data(show_spinner=False)

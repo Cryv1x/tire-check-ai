@@ -1,0 +1,9 @@
+# TireCheck AI — зависимости
+# Установка:  venv\Scripts\python.exe -m pip install -r requirements.txt
+# Запуск:     venv\Scripts\python.exe -m streamlit run app.py
+
+streamlit>=1.40
+ultralytics>=8.3
+pillow>=10.0
+# opencv не указан намеренно: ultralytics сам ставит opencv-python,
+# отдельный opencv-python-headless конфликтовал бы с ним по пакету cv2
